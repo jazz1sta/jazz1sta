@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Needle drop raffle</title>
+<meta name="claude:search" content="A phone raffle and random name picker styled as a record player. People add names, which are printed into the grooves of a vinyl record; pressing a button spins it and the needle lands on the winner. A prize picture can be uploaded and becomes the record label and the winner's album cover. Hot pink, aubergine and lemon. Also known as a name generator, prize draw, giveaway or spin-the-wheel picker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff7a9c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Shrikhand&display=swap">
+<style>
+:root{--pink:#ff7a9c;--pale:#ffe3ea;--ink:#25101f;--lemon:#ffe14a;--show:Shrikhand,"Cooper Black",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;color-scheme:light;overflow-x:clip}
+h1,h2{font-family:var(--show);font-weight:400;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:26px}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+main{display:grid;min-height:100vh}
+#deck{background:var(--pink);padding:14px 16px 26px}
+.col{max-width:460px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.text{text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:0 4px}
+#stage{position:relative;aspect-ratio:400/400;margin-top:2px}
+#disc,#sheen{position:absolute;left:3.25%;top:7%;width:86%;aspect-ratio:1;border-radius:50%}
+#shadow{position:absolute;left:4.5%;top:9.5%;width:86%;aspect-ratio:1;border-radius:50%;background:#c94468}
+#sheen{pointer-events:none;background:conic-gradient(from 20deg,#fff0 0 8%,#ffffff2b 13%,#fff0 19% 56%,#ffffff20 62%,#fff0 69%)}
+#arm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#now{text-align:center;height:66px;display:grid;align-content:center}
+#now b{font:400 28px/1.2 var(--show);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now span{font-size:15px}
+#go{display:block;width:100%;min-height:62px;border-radius:31px;background:var(--lemon);font-size:21px;font-weight:700;box-shadow:0 5px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+#go:active,#go:disabled{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+#go:disabled{cursor:default}
+#side{padding:30px 16px 48px}
+#side section+section{margin-top:36px}
+.row{display:flex;gap:14px;align-items:center;margin-top:12px}
+.row>div,.row>label.f{flex:1}
+#pick{position:relative;flex:none;width:112px;height:112px;background:var(--ink);color:var(--lemon);display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.25;cursor:pointer;overflow:hidden;border-radius:4px}
+#pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+#pick:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.f{display:block;font-weight:600}
+input[type=text],textarea{display:block;width:100%;margin-top:4px;padding:11px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-weight:400}
+textarea{height:52px;resize:vertical}
+.dark{background:var(--ink);color:#fff;border-radius:24px;padding:0 22px;font-weight:600}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#chips{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-height:340px;overflow-y:auto}
+#chips li{display:flex;align-items:center;background:#fff;border-radius:22px;padding-left:15px;max-width:100%}
+#chips span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chips button{width:44px;font-size:22px;line-height:1}
+.hint{font-size:15px;margin-top:8px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-weight:600}
+.check input{width:24px;height:24px;accent-color:var(--ink);flex:none}
+#past{margin:8px 0 0;padding:0;list-style:none}
+#past li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #25101f33}
+#past img,#past i{flex:none;width:46px;height:46px;object-fit:cover;border-radius:3px;background:var(--pink)}
+#past b,#past span{display:block;overflow-wrap:anywhere;line-height:1.3}
+#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));max-width:430px;margin:auto;background:var(--ink);color:#fff;border-radius:14px;padding:6px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;z-index:5}
+#toast button{color:var(--lemon);font-weight:700}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--lemon);color:var(--ink)}
+dialog>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:28px 20px;text-align:center;overflow:hidden}
+#album{position:relative;width:min(62vw,40vh,340px);aspect-ratio:1;margin-right:min(20vw,13vh,110px)}
+#cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--pink);box-shadow:5px 6px 0 #25101f40}
+#lp{position:absolute;top:2%;left:36%;width:96%;height:96%;border-radius:50%;background:radial-gradient(circle,var(--lemon) 0 3%,var(--pink) 3.5% 19%,#25101f 19.5% 24%,#3d2136 24.5% 25%,#25101f 25.5% 36%,#3d2136 36.5% 37%,#25101f 37.5% 50%,#3d2136 50.5% 51%,#25101f 51.5%);animation:out .9s .25s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes out{from{transform:translateX(-36%) rotate(-200deg)}}
+#who{font:400 clamp(38px,12vw,72px)/1.05 var(--show);overflow-wrap:anywhere;max-width:100%}
+#what{font-size:20px;overflow-wrap:anywhere}
+dialog .dark{min-height:54px;border-radius:27px;padding:0 34px;font-size:18px}
+@media(min-width:860px){main{grid-template-columns:1.1fr 1fr}#deck{padding-top:32px}#deck .col{position:sticky;top:24px;max-width:min(520px,calc(100vh - 230px))}#side{padding-top:42px}h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div id="deck"><div class="col">
+  <header><h1>Needle drop</h1><button class="text" id="snd" aria-pressed="true">Sound on</button></header>
+  <div id="stage">
+    <div id="shadow"></div>
+    <canvas id="disc" width="1032" height="1032" role="img" aria-label="A vinyl record with the entered names printed in its grooves"></canvas>
+    <div id="sheen"></div>
+    <svg id="arm" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="368" cy="41" r="27" fill="#c94468"/><circle cx="365" cy="37" r="27" fill="#ffe3ea"/>
+      <g id="swing">
+        <path d="M5-30V200" stroke="#25101f" stroke-opacity=".28" stroke-width="7"/>
+        <rect x="-11" y="-36" width="22" height="26" rx="5" fill="#25101f"/>
+        <path d="M0-14V198" stroke="#fff" stroke-width="7"/><path d="M2-14V198" stroke="#d9b9c6" stroke-width="2.5"/>
+        <path d="M-9 190H9L7 221H-7Z" fill="#ffe14a"/><path d="M9 190 7 221H2V190Z" fill="#dcb91f"/>
+        <path d="M0 220v6" stroke="#fff" stroke-width="2.5"/>
+      </g>
+      <circle cx="365" cy="37" r="12" fill="#25101f"/><circle cx="362" cy="34" r="4" fill="#ff7a9c"/>
+    </svg>
+  </div>
+  <div id="now"><b id="nm"></b><span id="sub"></span></div>
+  <button id="go">Drop the needle</button>
+</div></div>
+<div id="side"><div class="col">
+  <section>
+    <h2>The prize</h2>
+    <div class="row">
+      <label id="pick"><span>Add a picture</span><img id="pimg" alt="Prize picture" hidden><input type="file" id="file" accept="image/*" aria-label="Prize picture"></label>
+      <div><label class="f">What are they winning?<input type="text" id="prize" maxlength="60" placeholder="Rice cooker, gift card…" autocomplete="off"></label>
+      <button class="text" id="nopic" hidden>Remove picture</button></div>
+    </div>
+    <p class="hint" id="perr" role="alert"></p>
+  </section>
+  <section>
+    <div class="bar"><h2 id="count">Names</h2><button class="text" id="clear">Clear all</button></div>
+    <form id="add" class="row" style="align-items:flex-end"><label class="f">Type a name, or paste a list<textarea id="names" rows="1" autocapitalize="words"></textarea></label><button class="dark" style="min-height:52px">Add</button></form>
+    <p class="hint" id="hint"></p>
+    <ul id="chips"></ul>
+    <label class="check"><input type="checkbox" id="once">Winners leave the draw</label>
+  </section>
+  <section id="pastbox" hidden>
+    <div class="bar"><h2>Winners so far</h2><button class="text" id="reset">Start over</button></div>
+    <ol id="past"></ol>
+  </section>
+</div></div>
+</main>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+<dialog id="win" aria-labelledby="who"><div>
+  <div id="album"><div id="lp"></div><img id="cover" alt=""></div>
+  <div><p id="who"></p><p id="what"></p></div>
+  <button class="dark" id="done">Back to the record</button>
+</div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='needle-drop-1', TAU=Math.PI*2;
+const SAMPLE=['Marisol','Ben','Tala','Joaquin','Priya','Dante','Mika','Theo','Luz','Andre','Nina','Carlo'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let S, rings=[], shown=0, rot=0, busy=false, prev=null, tt, ac;
+
+// Unbiased random integer in [0,n)
+const rand=n=>{const a=new Uint32Array(1),lim=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
+
+/* ---------- the record: 344 units wide, names set along rings ---------- */
+const cv=$('disc'), g=cv.getContext('2d'), RI=66, RO=162;
+const short=n=>{const c=[...n];return c.length>22?c.slice(0,21).join('')+'…':n};
+const font=s=>g.font=`600 ${s}px Outfit,system-ui,sans-serif`;
+function fit(list,size){
+  font(size);
+  const h=size*1.5, k=Math.max(1,Math.floor((RO-RI)/h)), pad=(RO-RI-k*h)/2;
+  const rs=Array.from({length:k},(_,i)=>({r:RO-pad-h*(i+.5),used:0,items:[]}));
+  let all=true;
+  for(const name of list){
+    const t=short(name), w=g.measureText(t).width;
+    const need=r=>(w+size*1.1)/(TAU*r.r);
+    const best=rs.filter(r=>r.used+need(r)<=1).sort((a,b)=>a.used+need(a)-b.used-need(b))[0];
+    if(!best){all=false;break}
+    best.items.push({name,t,arc:w/best.r}); best.used+=need(best);
+  }
+  rs.forEach((r,i)=>{
+    const gap=(TAU-r.items.reduce((s,x)=>s+x.arc,0))/(r.items.length||1);
+    let a=i*2.4; for(const x of r.items){x.a=a;a+=x.arc+gap}
+  });
+  return {rs,all,size,n:rs.reduce((s,r)=>s+r.items.length,0)};
+}
+let size=10;
+function layout(list){
+  let L; for(let s=30;s>=10;s--){L=fit(list.slice(0,150),s);if(L.all)break}
+  rings=L.rs; size=L.size; shown=L.n;
+}
+const label=new Image(); label.onload=()=>draw();
+function draw(hit){
+  g.setTransform(3,0,0,3,516,516); g.clearRect(-172,-172,344,344);
+  g.fillStyle='#25101f'; g.beginPath(); g.arc(0,0,172,0,TAU); g.fill();
+  g.strokeStyle='#472840'; g.lineWidth=.7;
+  for(let r=64;r<169;r+=4){g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()}
+  font(size); g.textAlign='center'; g.textBaseline='middle';
+  for(const ring of rings)for(const x of ring.items){
+    g.fillStyle=hit?(x===hit?'#ffe14a':'#8b6480'):'#ffe3ea';
+    const seg=window.Intl?.Segmenter?[...new Intl.Segmenter().segment(x.t)].map(s=>s.segment):[...x.t];
+    let pre='',last=0;
+    for(const c of seg){
+      pre+=c; const w=g.measureText(pre).width, a=x.a+(last+w)/2/ring.r; last=w;
+      g.save(); g.rotate(a); g.fillText(c,0,-ring.r); g.restore();
+    }
+  }
+  g.save(); g.beginPath(); g.arc(0,0,55,0,TAU); g.clip();
+  g.fillStyle='#ffe14a'; g.fillRect(-55,-55,110,110);
+  if(S.photo&&label.complete&&label.naturalWidth){
+    const w=label.naturalWidth,h=label.naturalHeight,m=Math.min(w,h);
+    g.drawImage(label,(w-m)/2,(h-m)/2,m,m,-55,-55,110,110);
+  }else{g.fillStyle='#ff7a9c';g.beginPath();g.arc(0,0,55,0,Math.PI);g.fill()}
+  g.restore();
+  g.fillStyle='#ffe3ea'; g.beginPath(); g.arc(0,0,6,0,TAU); g.fill();
+  g.fillStyle='#25101f'; g.beginPath(); g.arc(0,0,3,0,TAU); g.fill();
+}
+
+/* ---------- the tonearm: pivot at 365,37; record centre at 185,200 ---------- */
+const PX=365,PY=37,CX=185,CY=200,ARM=226,D=Math.hypot(PX-CX,PY-CY),BASE=Math.atan2(CY-PY,CX-PX);
+const REST=208;
+function arm(r){ // put the stylus r units from the centre; returns its clockwise angle from 12 o'clock
+  const dir=BASE-Math.acos((ARM*ARM+D*D-r*r)/(2*ARM*D));
+  $('swing').setAttribute('transform',`translate(${PX} ${PY}) rotate(${dir*180/Math.PI-90})`);
+  return Math.atan2(PX+ARM*Math.cos(dir)-CX,-(PY+ARM*Math.sin(dir)-CY));
+}
+const turn=()=>cv.style.transform=`rotate(${rot}rad)`;
+const mod=a=>((a%TAU)+TAU)%TAU;
+function under(r,th){ // the name the stylus is passing
+  const ring=rings.filter(x=>x.items.length).sort((a,b)=>Math.abs(a.r-r)-Math.abs(b.r-r))[0], a=th-rot;
+  return ring.items.reduce((b,x)=>mod(a-x.a)<mod(a-b.a)?x:b);
+}
+
+/* ---------- sound, all synthesised ---------- */
+function tone(f,t,d,v,type='triangle'){
+  if(!S.sound||!ac)return;
+  const o=ac.createOscillator(),e=ac.createGain(),at=ac.currentTime+t;
+  o.type=type;o.frequency.value=f;e.gain.setValueAtTime(v,at);e.gain.exponentialRampToValueAtTime(.0001,at+d);
+  o.connect(e).connect(ac.destination);o.start(at);o.stop(at+d);
+}
+function crackle(sec){
+  if(!S.sound||!ac)return;
+  const n=ac.sampleRate*sec|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()-.5)*.02+(Math.random()<.0004?(Math.random()-.5)*.7:0);
+  const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();
+}
+const fanfare=()=>[392,494,587,784].forEach((f,i)=>{tone(f,i*.11,.9,.13);tone(f/2,i*.11,.7,.07,'sine')});
+
+/* ---------- the draw ---------- */
+function lock(on){busy=on;document.querySelectorAll('#side button,#side input,#side textarea,#go').forEach(e=>e.disabled=on)}
+function drop(){
+  if(busy||S.names.length<2)return;
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  const wi=rand(S.names.length), name=S.names[wi];   // the winner is fixed here, every entry equally likely
+  if(shown<S.names.length){                           // too many to print: press a record that includes the winner
+    const rest=S.names.filter((_,i)=>i!==wi);
+    for(let i=rest.length-1;i>0;i--){const j=rand(i+1);[rest[i],rest[j]]=[rest[j],rest[i]]}
+    layout([name,...rest]); draw();
+  }
+  const ring=rings.find(r=>r.items.some(x=>x.name===name)), hit=ring.items.find(x=>x.name===name);
+  scrollTo({top:0,behavior:calm.matches?'auto':'smooth'}); hideToast(); lock(true); $('go').textContent='Spinning…'; $('sub').textContent='Now playing';
+  const r0=rot, th=arm(ring.r), end=th-hit.a-.03;     // stylus rests at the first letter
+  const quick=calm.matches, T=quick?500:6800;
+  const total=quick?0:TAU*9+mod(end-r0);
+  const stops=[REST,150,84,128,72,ring.r], at=[0,.12,.32,.5,.66,.84];
+  const ease=x=>x*x*(3-2*x);
+  arm(REST); crackle(T/1000);
+  let t0,last,tick=0;
+  const step=t=>{
+    t0??=t; const p=Math.min(1,(t-t0)/T);
+    // gentle start, long slow finish
+    const q=p<.12?p*p/.12*.5:.06+(p-.12), z=q/.94;
+    rot=r0+total*(1-(1-z)**3);
+    let i=0; while(i<4&&p>at[i+1])i++;
+    const f=ease(Math.min(1,(p-at[i])/(at[i+1]-at[i]))), r=stops[i]+(stops[i+1]-stops[i])*f;
+    const a=arm(r); turn();
+    if(p<1){
+      const u=under(Math.min(r,RO),a);
+      if(u!==last&&t-tick>55){last=u;tick=t;$('nm').textContent=u.name;tone(260+(170-r)*3,0,.05,.07,'square')}
+      return requestAnimationFrame(step);
+    }
+    rot=mod(end); turn(); draw(hit); $('nm').textContent=name; $('sub').textContent='is under the needle';
+    navigator.vibrate?.([40,60,120]); fanfare(); setTimeout(()=>won(name),quick?300:1300);
+  };
+  requestAnimationFrame(step);
+}
+function thumb(){
+  if(!S.photo||!label.naturalWidth)return '';
+  const c=document.createElement('canvas'),w=label.naturalWidth,h=label.naturalHeight,m=Math.min(w,h);c.width=c.height=120;
+  c.getContext('2d').drawImage(label,(w-m)/2,(h-m)/2,m,m,0,0,120,120);return c.toDataURL('image/jpeg',.75);
+}
+const BLANK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#ff7a9c" d="M0 0h100v100H0z"/><circle cx="50" cy="100" r="78" fill="#25101f"/><circle cx="50" cy="100" r="60" fill="#ffe3ea"/><circle cx="50" cy="100" r="42" fill="#ffe14a"/><circle cx="50" cy="100" r="24" fill="#ff7a9c"/></svg>');
+function won(name){
+  let gone=0;
+  if(S.once){const n=S.names.filter(x=>x!==name);gone=S.names.length-n.length;S.names=n}
+  S.past.unshift({name,prize:S.prize.trim(),pic:thumb(),gone}); save();
+  $('who').textContent=name; $('what').textContent=S.prize.trim()?'wins '+S.prize.trim():'is the winner';
+  $('cover').src=S.photo||BLANK; $('cover').alt=S.photo?'The prize':'';
+  $('win').showModal();
+}
+$('win').addEventListener('close',()=>{lock(false);arm(REST);render()});
+$('done').onclick=()=>$('win').close();
+$('go').onclick=drop;
+
+/* ---------- names, prize, history ---------- */
+function render(disc=true){
+  const n=S.names.length;
+  if(disc){layout(S.names);draw()}
+  $('count').textContent=n===1?'1 name':n+' names';
+  $('nm').textContent=n<2?'Add some names':'Ready to spin';
+  $('sub').textContent=n<2?'You need at least two':shown<n?`${shown} of ${n} fit on the record; all are in the draw`:`${n} names in the grooves`;
+  $('go').disabled=n<2; $('go').textContent='Drop the needle';
+  $('clear').hidden=!n;
+  $('hint').textContent=S.sample?'These are sample names. Add yours and they disappear.':'Add a name twice to give it two chances.';
+  $('chips').replaceChildren(...S.names.map((x,i)=>{
+    const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
+    s.textContent=x;b.textContent='×';b.dataset.i=i;b.setAttribute('aria-label','Remove '+x);li.append(s,b);return li}));
+  $('once').checked=S.once;
+  $('pastbox').hidden=!S.past.length;
+  $('past').replaceChildren(...S.past.map(w=>{
+    const li=document.createElement('li'),im=document.createElement(w.pic?'img':'i'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
+    if(w.pic){im.src=w.pic;im.alt=''} b.textContent=w.name;s.textContent=w.prize;d.append(b,s);li.append(im,d);return li}));
+  $('pimg').hidden=$('nopic').hidden=!S.photo; if(S.photo)$('pimg').src=S.photo;
+  $('snd').textContent=S.sound?'Sound on':'Sound off'; $('snd').setAttribute('aria-pressed',S.sound);
+}
+const hideToast=()=>{$('toast').hidden=true;clearTimeout(tt)};
+function change(msg,fn){
+  prev={names:[...S.names],past:[...S.past],sample:S.sample}; fn(); save(); render();
+  if(msg){$('tmsg').textContent=msg;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,6000)}else hideToast();
+}
+$('undo').onclick=()=>{if(busy)return;Object.assign(S,prev);save();render();hideToast()};
+$('add').onsubmit=e=>{
+  e.preventDefault(); const v=$('names').value.trim(); if(!v||busy)return;
+  // a pasted list splits on lines; a single line splits on commas
+  const got=v.split(/\n/.test(v)?/[\n\t]+/:/[,;\t]+/).map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s+/,'').trim().slice(0,60)).filter(Boolean);
+  if(!got.length)return;
+  const room=2000-(S.sample?0:S.names.length), over=got.length>room;
+  change(over?'The list is full at 2,000 names':'',()=>{if(S.sample){S.names=[];S.past=[];S.sample=false}S.names.push(...got.slice(0,room))});
+  $('names').value=''; S.draft=''; save(); $('names').focus();
+};
+$('names').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!$('names').value.includes('\n')){e.preventDefault();$('add').requestSubmit()}};
+$('names').oninput=()=>{S.draft=$('names').value;save()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)change('Removed '+S.names[b.dataset.i],()=>S.names.splice(b.dataset.i,1))};
+$('clear').onclick=()=>change('Names cleared',()=>{S.names=[];S.sample=false});
+$('reset').onclick=()=>change('Winners are back in the draw',()=>{for(const w of S.past)for(let i=0;i<w.gone;i++)S.names.push(w.name);S.past=[]});
+$('once').onchange=()=>{S.once=$('once').checked;save()};
+$('prize').oninput=()=>{S.prize=$('prize').value;save()};
+$('snd').onclick=()=>{S.sound=!S.sound;if(!S.sound&&ac){ac.close();ac=null}save();$('snd').textContent=S.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',S.sound)};
+$('nopic').onclick=()=>{S.photo='';save();label.removeAttribute('src');$('perr').textContent='';render()};
+$('file').onchange=e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image(); $('perr').textContent='';
+  im.onload=()=>{
+    const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,im.naturalWidth*k);c.height=Math.max(1,im.naturalHeight*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    S.photo=c.toDataURL('image/jpeg',.82);label.src=S.photo;
+    if(!save())$('perr').textContent='The picture works for now, but this phone would not save it for next time.';
+    if(!busy)render(false);
+  };
+  im.onerror=()=>{URL.revokeObjectURL(u);$('perr').textContent='That picture could not be opened. Try a JPEG or PNG, or a screenshot of it.'};
+  im.src=u;
+};
+
+function start(d){
+  let old; try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+  S={names:[...SAMPLE],sample:true,prize:'',photo:'',past:[],once:true,sound:true,draft:'',...(old||d?.S)};
+  $('prize').value=S.prize; $('names').value=S.draft; if(S.photo)label.src=S.photo;
+  arm(REST); render(); document.fonts?.load('600 20px Outfit').then(()=>{if(!busy){layout(S.names);draw()}}).catch(()=>{});
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S:{...S,photo:'',past:S.past.map(w=>({...w,pic:''}))}}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
