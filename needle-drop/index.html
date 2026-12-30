@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Needle drop raffle</title>
-<meta name="claude:search" content="A phone raffle and random name picker styled as a record player. People add names, which are printed into the grooves of a vinyl record; pressing a button spins it and the needle lands on the winner. A prize picture can be uploaded and becomes the record label and the winner's album cover. Hot pink, aubergine and lemon. Also known as a name generator, prize draw, giveaway or spin-the-wheel picker.">
+<meta name="claude:search" content="A phone raffle and random name picker styled as a record player. People add names, which are printed into the grooves of a vinyl record; pressing a button spins it and the needle lands on the winner. Prizes with pictures can be queued and are drawn one after another, and a stage view hides the lists for screen mirroring or screen recording. Hot pink, aubergine and lemon. Also known as a name generator, prize draw, giveaway or spin-the-wheel picker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ff7a9c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Shrikhand&display=swap">
@@ -37,11 +37,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #side{padding:30px 16px 48px}
 #side section+section{margin-top:36px}
 .row{display:flex;gap:14px;align-items:center;margin-top:12px}
-.row>div,.row>label.f{flex:1}
-#pick{position:relative;flex:none;width:112px;height:112px;background:var(--ink);color:var(--lemon);display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.25;cursor:pointer;overflow:hidden;border-radius:4px}
-#pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-#pick:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.row>label.f{flex:1}
+.pick{position:relative;flex:none;width:64px;height:64px;font-size:13px;background:var(--ink);color:var(--lemon);display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.25;cursor:pointer;overflow:hidden;border-radius:4px}
+.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.pick:focus-within{outline:3px solid var(--ink);outline-offset:3px}
 .f{display:block;font-weight:600}
 input[type=text],textarea{display:block;width:100%;margin-top:4px;padding:11px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-weight:400}
 textarea{height:52px;resize:vertical}
@@ -69,14 +69,44 @@ dialog>div{min-height:100%;display:flex;flex-direction:column;justify-content:ce
 #who{font:400 clamp(38px,12vw,72px)/1.05 var(--show);overflow-wrap:anywhere;max-width:100%}
 #what{font-size:20px;overflow-wrap:anywhere}
 dialog .dark{min-height:54px;border-radius:27px;padding:0 34px;font-size:18px}
-@media(min-width:860px){main{grid-template-columns:1.1fr 1fr}#deck{padding-top:32px}#deck .col{position:sticky;top:24px;max-width:min(520px,calc(100vh - 230px))}#side{padding-top:42px}h1{font-size:44px}}
+.head{display:flex;gap:4px}
+#next{display:flex;gap:12px;align-items:center;justify-content:center;min-height:64px;margin-top:8px}
+#next img{width:64px;height:64px;object-fit:cover;border-radius:4px;box-shadow:3px 4px 0 #25101f40}
+#next b,#next span{display:block;line-height:1.25;overflow-wrap:anywhere}#next b{font-size:20px}
+#queue{list-style:none;margin:12px 0 0;padding:0}
+#queue li{display:flex;gap:8px;align-items:center;padding:6px 0}
+#queue input{margin:0}
+#queue div{flex:1}#queue small{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#queue button{width:44px;flex:none;font-size:20px}
+.filebtn{position:relative;display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.filebtn input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--ink)}
+.stage{background:var(--pink)}
+.stage #side,.stage #toast,.stage h1{display:none}
+.stage main{display:block}
+.stage #deck{min-height:100vh;min-height:100dvh;display:grid;align-content:center;padding:12px 16px}
+.stage #deck .col{position:static;width:100%;max-width:min(100%,calc(100vh - 300px));min-width:min(100%,280px)}
+.stage header{justify-content:flex-end}
+@media(orientation:landscape){
+.stage #deck .col{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:4vw;align-content:center;max-width:1200px}
+.stage #stage{grid-column:1;grid-row:1/5;width:min(56vw,calc(100vh - 24px));align-self:center}
+.stage header{grid-column:2;grid-row:1}.stage #next{grid-column:2;grid-row:2;align-self:end}.stage #now{grid-column:2;grid-row:3;height:auto;margin:3vh 0}.stage #go{grid-column:2;grid-row:4;align-self:start}
+.stage #now b{font-size:clamp(28px,5vw,64px);white-space:normal;overflow-wrap:anywhere}
+dialog>div{display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:6vw}
+#album{grid-row:1/3;align-self:center;width:min(34vw,56vh);margin-right:min(14vw,22vh)}
+dialog>div>div:nth-child(2){align-self:end;max-width:40vw}
+dialog .dark{align-self:start;justify-self:center}
+#who{font-size:clamp(38px,8vw,120px)}#what{font-size:clamp(20px,2.4vw,36px)}
+}
+@media(min-width:860px){main{grid-template-columns:1.1fr 1fr}#deck{padding-top:32px}body:not(.stage) #deck .col{position:sticky;top:24px;max-width:min(520px,calc(100vh - 230px))}#side{padding-top:42px}h1{font-size:44px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <div id="deck"><div class="col">
-  <header><h1>Needle drop</h1><button class="text" id="snd" aria-pressed="true">Sound on</button></header>
+  <header><h1>Needle drop</h1><div class="head"><button class="text" id="snd" aria-pressed="true">Sound on</button><button class="text" id="big" aria-pressed="false">Stage view</button></div></header>
+  <div id="next"></div>
   <div id="stage">
     <div id="shadow"></div>
     <canvas id="disc" width="1032" height="1032" role="img" aria-label="A vinyl record with the entered names printed in its grooves"></canvas>
@@ -98,12 +128,10 @@ dialog .dark{min-height:54px;border-radius:27px;padding:0 34px;font-size:18px}
 </div></div>
 <div id="side"><div class="col">
   <section>
-    <h2>The prize</h2>
-    <div class="row">
-      <label id="pick"><span>Add a picture</span><img id="pimg" alt="Prize picture" hidden><input type="file" id="file" accept="image/*" aria-label="Prize picture"></label>
-      <div><label class="f">What are they winning?<input type="text" id="prize" maxlength="60" placeholder="Rice cooker, gift card…" autocomplete="off"></label>
-      <button class="text" id="nopic" hidden>Remove picture</button></div>
-    </div>
+    <div class="bar"><h2 id="pcount">Prizes</h2><label class="filebtn">Add from photos<input type="file" id="files" accept="image/*" multiple aria-label="Add prizes from photos"></label></div>
+    <form id="padd" class="row" style="align-items:flex-end"><label class="f">Add a prize<input type="text" id="prize" maxlength="60" placeholder="Rice cooker, gift card…" autocomplete="off"></label><button class="dark" style="min-height:52px">Add</button></form>
+    <p class="hint">Drawn from top to bottom. Tap a square to add or change its picture.</p>
+    <ol id="queue"></ol>
     <p class="hint" id="perr" role="alert"></p>
   </section>
   <section>
@@ -112,6 +140,7 @@ dialog .dark{min-height:54px;border-radius:27px;padding:0 34px;font-size:18px}
     <p class="hint" id="hint"></p>
     <ul id="chips"></ul>
     <label class="check"><input type="checkbox" id="once">Winners leave the draw</label>
+    <label class="check"><input type="checkbox" id="long">Long suspense spin</label>
   </section>
   <section id="pastbox" hidden>
     <div class="bar"><h2>Winners so far</h2><button class="text" id="reset">Start over</button></div>
@@ -164,6 +193,10 @@ function layout(list){
   rings=L.rs; size=L.size; shown=L.n;
 }
 const label=new Image(); label.onload=()=>draw();
+const nextPrize=()=>S.prizes.find(p=>!p.won);
+let lab='';
+function setLabel(){const src=nextPrize()?.photo||'';if(src===lab)return;lab=src;if(src)label.src=src;else{label.removeAttribute('src');draw()}}
+const title=(p,i)=>p.name.trim()||'Prize '+(i+1);
 function draw(hit){
   g.setTransform(3,0,0,3,516,516); g.clearRect(-172,-172,344,344);
   g.fillStyle='#25101f'; g.beginPath(); g.arc(0,0,172,0,TAU); g.fill();
@@ -181,7 +214,7 @@ function draw(hit){
   }
   g.save(); g.beginPath(); g.arc(0,0,55,0,TAU); g.clip();
   g.fillStyle='#ffe14a'; g.fillRect(-55,-55,110,110);
-  if(S.photo&&label.complete&&label.naturalWidth){
+  if(lab&&label.complete&&label.naturalWidth){
     const w=label.naturalWidth,h=label.naturalHeight,m=Math.min(w,h);
     g.drawImage(label,(w-m)/2,(h-m)/2,m,m,-55,-55,110,110);
   }else{g.fillStyle='#ff7a9c';g.beginPath();g.arc(0,0,55,0,Math.PI);g.fill()}
@@ -221,7 +254,7 @@ function crackle(sec){
 const fanfare=()=>[392,494,587,784].forEach((f,i)=>{tone(f,i*.11,.9,.13);tone(f/2,i*.11,.7,.07,'sine')});
 
 /* ---------- the draw ---------- */
-function lock(on){busy=on;document.querySelectorAll('#side button,#side input,#side textarea,#go').forEach(e=>e.disabled=on)}
+function lock(on){busy=on;document.querySelectorAll('#side button,#side input,#side textarea,#go,#big').forEach(e=>e.disabled=on)}
 function drop(){
   if(busy||S.names.length<2)return;
   try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
@@ -234,8 +267,8 @@ function drop(){
   const ring=rings.find(r=>r.items.some(x=>x.name===name)), hit=ring.items.find(x=>x.name===name);
   scrollTo({top:0,behavior:calm.matches?'auto':'smooth'}); hideToast(); lock(true); $('go').textContent='Spinning…'; $('sub').textContent='Now playing';
   const r0=rot, th=arm(ring.r), end=th-hit.a-.03;     // stylus rests at the first letter
-  const quick=calm.matches, T=quick?500:6800;
-  const total=quick?0:TAU*9+mod(end-r0);
+  const quick=calm.matches, T=quick?500:S.long?13000:6800;
+  const total=quick?0:TAU*(S.long?15:9)+mod(end-r0);
   const stops=[REST,150,84,128,72,ring.r], at=[0,.12,.32,.5,.66,.84];
   const ease=x=>x*x*(3-2*x);
   arm(REST); crackle(T/1000);
@@ -259,7 +292,7 @@ function drop(){
   requestAnimationFrame(step);
 }
 function thumb(){
-  if(!S.photo||!label.naturalWidth)return '';
+  if(!lab||!label.naturalWidth)return '';
   const c=document.createElement('canvas'),w=label.naturalWidth,h=label.naturalHeight,m=Math.min(w,h);c.width=c.height=120;
   c.getContext('2d').drawImage(label,(w-m)/2,(h-m)/2,m,m,0,0,120,120);return c.toDataURL('image/jpeg',.75);
 }
@@ -267,18 +300,53 @@ const BLANK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.
 function won(name){
   let gone=0;
   if(S.once){const n=S.names.filter(x=>x!==name);gone=S.names.length-n.length;S.names=n}
-  S.past.unshift({name,prize:S.prize.trim(),pic:thumb(),gone}); save();
-  $('who').textContent=name; $('what').textContent=S.prize.trim()?'wins '+S.prize.trim():'is the winner';
-  $('cover').src=S.photo||BLANK; $('cover').alt=S.photo?'The prize':'';
+  const p=nextPrize(), text=p?p.name.trim():'';
+  S.past.unshift({name,prize:p?title(p,S.prizes.indexOf(p)):'',pic:thumb(),gone});
+  if(p)p.won=name;
+  save();
+  $('who').textContent=name; $('what').textContent=text?'wins '+text:p?'wins this prize':'is the winner';
+  $('cover').src=p?.photo||BLANK; $('cover').alt=p?.photo?'The prize':'';
+  const more=nextPrize(); $('done').textContent=more?'On to the next prize':'Back to the record';
   $('win').showModal();
 }
 $('win').addEventListener('close',()=>{lock(false);arm(REST);render()});
 $('done').onclick=()=>$('win').close();
 $('go').onclick=drop;
 
-/* ---------- names, prize, history ---------- */
+/* ---------- names, prizes, history ---------- */
+function showNext(){
+  const p=nextPrize(), box=$('next'), d=document.createElement('div'), a=document.createElement('span'), b=document.createElement('b'), k=[];
+  if(p){
+    a.textContent=`Prize ${S.prizes.indexOf(p)+1} of ${S.prizes.length}`; b.textContent=title(p,S.prizes.indexOf(p));
+    if(p.photo){const im=new Image();im.src=p.photo;im.alt='';k.push(im)}
+  }else{a.textContent=S.prizes.length?'All prizes are drawn':'No prize queued yet'}
+  d.append(a,b); box.replaceChildren(...k,d);
+}
+function queue(){
+  const left=S.prizes.filter(p=>!p.won).length;
+  $('pcount').textContent=S.prizes.length?`Prizes (${left} left)`:'Prizes';
+  $('queue').replaceChildren(...S.prizes.map((p,i)=>{
+    const li=document.createElement('li');
+    li.dataset.i=i;
+    li.innerHTML='<label class="pick"><span>Add photo</span><input type="file" accept="image/*"></label><div><input type="text" maxlength="60"><small></small></div><button data-a="up">↑</button><button data-a="del">×</button>';
+    const [pick,div,up,del]=li.children, [file,name,small]=[pick.lastChild,div.firstChild,div.lastChild];
+    if(p.photo){const im=new Image();im.src=p.photo;im.alt='';pick.firstChild.replaceWith(im)}
+    file.setAttribute('aria-label','Picture for '+title(p,i)); name.value=p.name; name.placeholder='Prize '+(i+1); name.setAttribute('aria-label','Name of prize '+(i+1));
+    small.textContent=p.won?'Won by '+p.won:'';
+    up.setAttribute('aria-label','Move '+title(p,i)+' up'); up.disabled=!i; del.setAttribute('aria-label','Remove '+title(p,i));
+    return li}));
+}
+function stage(on){
+  document.body.classList.toggle('stage',on); $('big').textContent=on?'Exit stage view':'Stage view'; $('big').setAttribute('aria-pressed',on);
+  scrollTo(0,0);
+  try{(on?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen())?.catch?.(()=>{})}catch{}
+  if(on)navigator.wakeLock?.request('screen').then(l=>{wake=l},()=>{});else{wake?.release();wake=null}
+}
+let wake=null;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('stage')&&!busy)stage(false)});
 function render(disc=true){
   const n=S.names.length;
+  setLabel(); showNext(); queue();
   if(disc){layout(S.names);draw()}
   $('count').textContent=n===1?'1 name':n+' names';
   $('nm').textContent=n<2?'Add some names':'Ready to spin';
@@ -294,12 +362,12 @@ function render(disc=true){
   $('past').replaceChildren(...S.past.map(w=>{
     const li=document.createElement('li'),im=document.createElement(w.pic?'img':'i'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
     if(w.pic){im.src=w.pic;im.alt=''} b.textContent=w.name;s.textContent=w.prize;d.append(b,s);li.append(im,d);return li}));
-  $('pimg').hidden=$('nopic').hidden=!S.photo; if(S.photo)$('pimg').src=S.photo;
+  $('long').checked=S.long;
   $('snd').textContent=S.sound?'Sound on':'Sound off'; $('snd').setAttribute('aria-pressed',S.sound);
 }
 const hideToast=()=>{$('toast').hidden=true;clearTimeout(tt)};
 function change(msg,fn){
-  prev={names:[...S.names],past:[...S.past],sample:S.sample}; fn(); save(); render();
+  prev={names:[...S.names],past:[...S.past],prizes:S.prizes.map(p=>({...p})),sample:S.sample}; fn(); save(); render();
   if(msg){$('tmsg').textContent=msg;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,6000)}else hideToast();
 }
 $('undo').onclick=()=>{if(busy)return;Object.assign(S,prev);save();render();hideToast()};
@@ -316,34 +384,58 @@ $('names').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!$('na
 $('names').oninput=()=>{S.draft=$('names').value;save()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)change('Removed '+S.names[b.dataset.i],()=>S.names.splice(b.dataset.i,1))};
 $('clear').onclick=()=>change('Names cleared',()=>{S.names=[];S.sample=false});
-$('reset').onclick=()=>change('Winners are back in the draw',()=>{for(const w of S.past)for(let i=0;i<w.gone;i++)S.names.push(w.name);S.past=[]});
+$('reset').onclick=()=>change('Winners are back in the draw and prizes are back in the queue',()=>{for(const w of S.past)for(let i=0;i<w.gone;i++)S.names.push(w.name);S.past=[];for(const p of S.prizes)p.won=''});
 $('once').onchange=()=>{S.once=$('once').checked;save()};
-$('prize').oninput=()=>{S.prize=$('prize').value;save()};
+$('long').onchange=()=>{S.long=$('long').checked;save()};
+$('big').onclick=()=>stage(!document.body.classList.contains('stage'));
 $('snd').onclick=()=>{S.sound=!S.sound;if(!S.sound&&ac){ac.close();ac=null}save();$('snd').textContent=S.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',S.sound)};
-$('nopic').onclick=()=>{S.photo='';save();label.removeAttribute('src');$('perr').textContent='';render()};
-$('file').onchange=e=>{
-  const f=e.target.files[0]; e.target.value=''; if(!f)return;
-  const u=URL.createObjectURL(f),im=new Image(); $('perr').textContent='';
+const newPrize=(name,photo)=>({name,photo,won:''});
+const stored=()=>{if(!save())$('perr').textContent='Pictures work for now, but this phone is out of space to save them for next time.'};
+$('padd').onsubmit=e=>{
+  e.preventDefault(); const v=$('prize').value.trim(); if(!v||busy)return;
+  change('',()=>S.prizes.push(newPrize(v,''))); $('prize').value=''; $('prize').focus();
+};
+const shrink=f=>new Promise((ok,no)=>{
+  const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{
-    const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    const k=Math.min(1,700/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.max(1,im.naturalWidth*k);c.height=Math.max(1,im.naturalHeight*k);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    S.photo=c.toDataURL('image/jpeg',.82);label.src=S.photo;
-    if(!save())$('perr').textContent='The picture works for now, but this phone would not save it for next time.';
-    if(!busy)render(false);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8));
   };
-  im.onerror=()=>{URL.revokeObjectURL(u);$('perr').textContent='That picture could not be opened. Try a JPEG or PNG, or a screenshot of it.'};
-  im.src=u;
+  im.onerror=()=>{URL.revokeObjectURL(u);no()}; im.src=u;
+});
+const BADPIC='A picture could not be opened. Try a JPEG or PNG, or a screenshot of it.';
+$('files').onchange=async e=>{
+  const list=[...e.target.files]; e.target.value=''; $('perr').textContent='';
+  for(const f of list){
+    try{const photo=await shrink(f);S.prizes.push(newPrize('',photo));stored()}catch{$('perr').textContent=BADPIC}
+  }
+  if(!busy)render(false);
+};
+$('queue').onchange=async e=>{
+  if(e.target.type!=='file')return;
+  const p=S.prizes[e.target.closest('li').dataset.i], f=e.target.files[0]; if(!f)return; $('perr').textContent='';
+  try{p.photo=await shrink(f);stored()}catch{$('perr').textContent=BADPIC}
+  if(!busy)render(false);
+};
+$('queue').oninput=e=>{if(e.target.type==='text'){S.prizes[e.target.closest('li').dataset.i].name=e.target.value;save();showNext()}};
+$('queue').onclick=e=>{
+  const b=e.target.closest('button'); if(!b||busy)return;
+  const i=+b.closest('li').dataset.i;
+  if(b.dataset.a==='del')change('Removed '+title(S.prizes[i],i),()=>S.prizes.splice(i,1));
+  else change('',()=>S.prizes.splice(i-1,0,...S.prizes.splice(i,1)));
 };
 
 function start(d){
   let old; try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
-  S={names:[...SAMPLE],sample:true,prize:'',photo:'',past:[],once:true,sound:true,draft:'',...(old||d?.S)};
-  $('prize').value=S.prize; $('names').value=S.draft; if(S.photo)label.src=S.photo;
+  S={names:[...SAMPLE],sample:true,prizes:[],long:false,past:[],once:true,sound:true,draft:'',...(old||d?.S)};
+  if(S.prize||S.photo)S.prizes.push({name:S.prize||'',photo:S.photo||'',won:''}); // saved by the single-prize version
+  delete S.prize; delete S.photo;
+  $('names').value=S.draft;
   arm(REST); render(); document.fonts?.load('600 20px Outfit').then(()=>{if(!busy){layout(S.names);draw()}}).catch(()=>{});
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({S:{...S,photo:'',past:S.past.map(w=>({...w,pic:''}))}}));
+hot?.snapshot?.(()=>({S:{...S,prizes:S.prizes.map(p=>({...p,photo:''})),past:S.past.map(w=>({...w,pic:''}))}}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
